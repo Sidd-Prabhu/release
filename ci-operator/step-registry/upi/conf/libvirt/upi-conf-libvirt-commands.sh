@@ -185,6 +185,27 @@ spec:
         overwrite: true
         path: /etc/chrony.conf
 EOF
+
+  echo "Saving chrony master yaml config..."
+  cat >> ${SHARED_DIR}/99-chrony-master.yaml << EOF
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfig
+metadata:
+  labels:
+    machineconfiguration.openshift.io/role: master
+  name: 99-master-prefer-ipv4
+spec:
+  config:
+    ignition:
+      version: 3.4.0
+    storage:
+      files:
+      - contents:
+          source: data:text/plain;charset=utf-8;base64,cHJlY2VkZW5jZSA6OmZmZmY6MDowLzk2ICAxMDAK
+        mode: 0644
+        overwrite: true
+        path: /etc/gai.conf
+EOF
 elif [ "${ARCH}" = "s390x" ]; then
   # RHCOS 10 KVM guests use a broken PHC refclock and cannot reach
   # clock.corp.redhat.com. LPARs already allow 192.168.0.0/16; point chrony
